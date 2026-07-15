@@ -80,6 +80,8 @@ app.innerHTML = `
         <div class="envelope__flap"></div>
       </div>
       <button class="seal" type="button" aria-label="Open Riza and Ajil's invitation">
+        <span class="seal__wax-edge" aria-hidden="true"></span>
+        <span class="seal__grain" aria-hidden="true"></span>
         <span class="seal__rim"></span>
         <span class="seal__monogram">AR</span>
       </button>
@@ -92,14 +94,29 @@ app.innerHTML = `
 
   <div class="invitation" aria-hidden="true">
     <header class="mini-nav">
-      <a class="mini-nav__mark" href="#welcome" aria-label="Riza and Ajil invitation home">AR</a>
+      <a class="mini-nav__mark" href="#blessing" aria-label="Riza and Ajil invitation home">AR</a>
       <nav aria-label="Wedding events">
         ${invitedEvents.map((event) => `<a href="#${event.id}">${event.id === 'nikkah' ? 'Nikkah' : event.id === 'mehendi' ? 'Mehendi' : 'Reception'}</a>`).join('')}
       </nav>
       <button class="nav-rsvp" type="button" data-open-rsvp>RSVP</button>
     </header>
 
-    <section class="welcome" id="welcome">
+    <section class="blessing reveal" id="blessing" aria-labelledby="blessing-title">
+      <div class="blessing__halo" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="blessing__frame">
+        <p class="blessing__prelude">In the name of Allah</p>
+        <h2 class="blessing__bismillah" id="blessing-title" lang="ar" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</h2>
+        <div class="blessing__ornament" aria-hidden="true"><span></span><i>✦</i><span></span></div>
+        <blockquote>
+          <p class="blessing__arabic" lang="ar" dir="rtl">وَمِنْ ءَايَـٰتِهِۦٓ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَٰجًۭا لِّتَسْكُنُوٓا۟ إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةًۭ وَرَحْمَةً ۚ إِنَّ فِى ذَٰلِكَ لَـَٔايَـٰتٍۢ لِّقَوْمٍۢ يَتَفَكَّرُونَ ٢١</p>
+          <p class="blessing__translation">“And one of His signs is that He created for you spouses from among yourselves so that you may find comfort in them. And He has placed between you compassion and mercy. Surely in this are signs for people who reflect.”</p>
+          <cite>Surah Ar-Rum · 30:21</cite>
+        </blockquote>
+      </div>
+      <div class="blessing__scroll" aria-hidden="true"><span></span><small>Our story begins</small></div>
+    </section>
+
+    <section class="welcome reveal" id="welcome">
       <div class="welcome__ornament ornament" aria-hidden="true"><span></span><i>AR</i><span></span></div>
       <p class="kicker">Together with their families</p>
       <h2>Riza Mariyam <em>&</em><br>Ajil Muhammed</h2>
@@ -200,6 +217,7 @@ app.innerHTML = `
 
 const opening = document.querySelector('.opening');
 const invitation = document.querySelector('.invitation');
+const blessing = document.querySelector('.blessing');
 const seal = document.querySelector('.seal');
 const openPrompt = document.querySelector('.open-prompt');
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -210,11 +228,14 @@ function openInvitation({ skip = false } = {}) {
   opened = true;
   opening.classList.add(skip || prefersReducedMotion ? 'opening--skip' : 'opening--opened');
   invitation.removeAttribute('aria-hidden');
-  document.body.classList.add('is-open');
-  const delay = skip || prefersReducedMotion ? 100 : 2300;
+  document.body.classList.add('is-opening');
+  const delay = skip || prefersReducedMotion ? 100 : 2850;
   setTimeout(() => {
+    document.body.classList.remove('is-opening');
+    document.body.classList.add('is-open');
     invitation.classList.add('invitation--visible');
     invitation.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    setTimeout(() => blessing.classList.add('reveal--visible'), prefersReducedMotion ? 0 : 320);
   }, delay);
 }
 
