@@ -17,6 +17,33 @@ Open the local URL shown by Vite. To personalize the welcome, add a guest query 
 
 The value is rendered only in the guest's browser and is not stored.
 
+## Event-specific invitation links
+
+Use a separate route for guests who are invited to only one event:
+
+- Mehendi only: `/mehendi/`
+- Nikkah only: `/nikkah/`
+- Reception only: `/reception/`
+- All three events: `/`
+
+Each route has its own WhatsApp preview title, date, description, and image. The page renders only the selected event in its navigation, countdown, invitation card, calendar action, share message, and RSVP choices.
+
+For selected combinations, use the `event` query parameter:
+
+```text
+/?event=nikkah,reception
+/?event=mehendi,reception
+```
+
+Personalization works on every route:
+
+```text
+/mehendi/?guest=The%20Rahman%20Family
+/?event=nikkah,reception&guest=The%20Rahman%20Family
+```
+
+These links control what the invitation displays; they are not passwords or access-control boundaries.
+
 ## Verify and build
 
 ```bash

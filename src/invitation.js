@@ -40,6 +40,20 @@ export const EVENTS = [
   }
 ];
 
+export function selectInvitedEvents(value) {
+  if (value === null || value === undefined || value === '') return EVENTS;
+  const requested = new Set(
+    String(value).split(',').map((id) => id.trim().toLowerCase()).filter(Boolean)
+  );
+  return EVENTS.filter((event) => requested.has(event.id));
+}
+
+export function invitationEventValue(queryValue, pathname = '/') {
+  if (queryValue) return queryValue;
+  const route = String(pathname).split('/').filter(Boolean)[0]?.toLowerCase();
+  return EVENTS.some((event) => event.id === route) ? route : null;
+}
+
 const icsEscape = (value) => String(value)
   .replaceAll('\\', '\\\\')
   .replaceAll(';', '\\;')
@@ -85,8 +99,8 @@ export function whatsappUrl({ name = '', attendance = 'attending', guests = '1',
   return `https://wa.me/${RSVP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
-export function nextEventCountdown(now = new Date()) {
-  const target = new Date(EVENTS[0].start);
+export function nextEventCountdown(now = new Date(), event = EVENTS[0]) {
+  const target = new Date(event.start);
   const remaining = Math.max(0, target.getTime() - now.getTime());
   const minutes = Math.floor(remaining / 60000);
   return {

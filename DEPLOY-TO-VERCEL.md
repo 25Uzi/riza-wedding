@@ -48,6 +48,22 @@ A personalized test link can be created without storing guest data:
 https://YOUR-PREVIEW-URL.vercel.app/?guest=The%20Rahman%20Family
 ```
 
+Use these event-specific links when a guest is not invited to every celebration:
+
+```text
+https://YOUR-PREVIEW-URL.vercel.app/mehendi/
+https://YOUR-PREVIEW-URL.vercel.app/nikkah/
+https://YOUR-PREVIEW-URL.vercel.app/reception/
+```
+
+For combinations, use:
+
+```text
+https://YOUR-PREVIEW-URL.vercel.app/?event=nikkah,reception
+```
+
+Add `?guest=...` to a single-event route or `&guest=...` after an event combination.
+
 ## 5. Publish production
 
 ```bash
