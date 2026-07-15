@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /
+
+# This invitation is intentionally unlisted. The robots directive is also
+# enforced through HTML metadata and the Vercel X-Robots-Tag response header.
