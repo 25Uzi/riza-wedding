@@ -51,7 +51,7 @@ npm test
 npm run build
 ```
 
-The production-ready static files are written to `dist/`.
+The production-ready static files are written to `dist/`. The intended production domain is `https://rizaandajil.com` (the visible brand remains “Riza & Ajil”; domain names cannot contain `&`).
 
 ## Deploy to Vercel
 
@@ -92,4 +92,4 @@ There are no analytics, cookies, databases, or third-party trackers. RSVP detail
 1. Family-proofread all names and lineage against the source PDFs.
 2. Confirm that the RSVP number and map link are final.
 3. Deploy and test inside WhatsApp, Instagram, iPhone Safari, and Android Chrome.
-4. Replace `/social-preview.jpg` in the `og:image` tag with the final absolute production URL so WhatsApp reliably renders the preview.
+4. Connect `rizaandajil.com` to the Vercel project and verify all four absolute Open Graph URLs through WhatsApp.

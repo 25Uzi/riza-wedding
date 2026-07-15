@@ -74,26 +74,14 @@ Vercel will return the final production URL.
 
 ## 6. Make the WhatsApp preview reliable
 
-After the production URL is known, edit `index.html` and change:
+The main invitation and all three event pages are already configured with absolute Open Graph image and canonical URLs under `https://rizaandajil.com`. Connect that domain before sharing so WhatsApp can fetch the preview images successfully.
 
-```html
-<meta property="og:image" content="/social-preview.jpg" />
-```
+## 7. Connect the custom domain
 
-to an absolute address:
-
-```html
-<meta property="og:image" content="https://YOUR-FINAL-DOMAIN/social-preview.jpg" />
-```
-
-Then run `npx vercel --prod` once more. WhatsApp and other social crawlers are most reliable with an absolute Open Graph image URL.
-
-## 7. Optional custom domain
-
-In Vercel, open Project → Settings → Domains and add a domain such as:
+In Vercel, open Project → Settings → Domains and add:
 
 ```text
-invite.rizaandajil.com
+rizaandajil.com
 ```
 
 Vercel will show the DNS record that must be added at the domain registrar.
@@ -113,7 +101,7 @@ Vercel will show the DNS record that must be added at the domain registrar.
 With the blessings of our families, we warmly invite you to celebrate the wedding of Riza Mariyam and Ajil Muhammed.
 
 Please open your invitation here:
-https://YOUR-FINAL-DOMAIN/?guest=GUEST_NAME
+https://rizaandajil.com/?guest=GUEST_NAME
 
 Mehendi — 15 August 2026
 Nikkah & Reception — 16 August 2026
