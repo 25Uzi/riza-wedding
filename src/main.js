@@ -10,7 +10,6 @@ import {
   whatsappUrl
 } from './invitation.js';
 import { normalizeRsvpPayload, saveRsvp } from './rsvp-store.js';
-import { normalizeMemoryDetails, saveWeddingMemories, validateMemoryFiles } from './memory-store.js';
 
 const app = document.querySelector('#app');
 const params = new URLSearchParams(location.search);
@@ -43,7 +42,6 @@ const eventPhrase = (event) => event.id === 'mehendi'
   : event.id === 'nikkah' ? 'the Nikkah' : 'the Wedding Reception';
 const invitationLabel = isSingleEvent ? eventPhrase(invitedEvents[0]) : 'the invited wedding celebrations';
 const coverImage = isSingleEvent ? invitedEvents[0].image : '/assets/cover-2026-07-22.jpg';
-const memoryEventOptions = invitedEvents.map((event) => `<option value="${event.id}">${event.title}</option>`).join('');
 
 const eventMarkup = invitedEvents.map((event, index) => `
   <article class="event-scene event-scene--${event.tone} reveal" id="${event.id}" data-event="${event.id}">
@@ -134,18 +132,6 @@ app.innerHTML = `
       <div class="scroll-cue" aria-hidden="true"><span></span><small>Discover the celebrations</small></div>
     </section>
 
-    <section class="countdown reveal" aria-labelledby="countdown-title">
-      <div class="countdown__flower" aria-hidden="true">✦</div>
-      <p class="kicker">Until we celebrate</p>
-      <h2 id="countdown-title">The celebration begins in</h2>
-      <div class="countdown__numbers" aria-live="polite">
-        <div><strong data-days>—</strong><span>Days</span></div>
-        <div><strong data-hours>—</strong><span>Hours</span></div>
-        <div><strong data-minutes>—</strong><span>Minutes</span></div>
-      </div>
-      <p>Calicut · Kerala</p>
-    </section>
-
     <section class="chapters-intro reveal">
       <p class="kicker">${isSingleEvent ? 'One beautiful celebration' : `${invitedEvents.length} chapters · one beautiful beginning`}</p>
       <h2>Join us for<br>${isSingleEvent ? invitedEvents[0].title : 'the celebrations'}</h2>
@@ -194,43 +180,16 @@ app.innerHTML = `
       <p class="closing__signature">With warm regards,<br><strong>Family & Friends</strong></p>
     </section>
 
-    <section class="memories reveal" id="memories" aria-labelledby="memories-title">
-      <div class="memories__glow" aria-hidden="true"></div>
-      <div class="memories__intro">
-        <p class="kicker">A moment through your eyes</p>
-        <h2 id="memories-title">Share a memory</h2>
-        <p>If you captured a photograph, a little moment, or a video from our celebrations, we would love to keep it close.</p>
-        <div class="memories__promise">
-          <span aria-hidden="true">✦</span>
-          <p><strong>Private by default.</strong> Only Riza & Ajil can review your submission. Nothing appears in a gallery unless they approve it.</p>
-        </div>
+    <section class="countdown reveal" aria-labelledby="countdown-title">
+      <div class="countdown__flower" aria-hidden="true">✦</div>
+      <p class="kicker">Until we celebrate</p>
+      <h2 id="countdown-title">The celebration begins in</h2>
+      <div class="countdown__numbers" aria-live="polite">
+        <div><strong data-days>—</strong><span>Days</span></div>
+        <div><strong data-hours>—</strong><span>Hours</span></div>
+        <div><strong data-minutes>—</strong><span>Minutes</span></div>
       </div>
-      <form class="memory-form">
-        <label>Celebration
-          <select name="event">${memoryEventOptions}</select>
-        </label>
-        <label>Your name <span class="optional">Optional</span>
-          <input name="name" autocomplete="name" maxlength="80" placeholder="Your name or family name">
-        </label>
-        <label>Photographs or short videos
-          <span class="memory-picker">
-            <input name="files" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,video/mp4,video/quicktime" multiple required>
-            <span><strong>Choose from your camera roll</strong><small>Up to 8 files · photos 25 MB · videos 100 MB</small></span>
-          </span>
-        </label>
-        <ul class="memory-files" aria-live="polite"></ul>
-        <label>A message for Riza & Ajil <span class="optional">Optional</span>
-          <textarea name="message" maxlength="500" rows="3" placeholder="A blessing, a memory, or a few warm words…"></textarea>
-        </label>
-        <label class="memory-check"><input name="consent" type="checkbox" required> <span>I confirm that I have permission to share these files privately with the wedding hosts.</span></label>
-        <label class="memory-check"><input name="gallery" type="checkbox"> <span>Riza & Ajil may include these in their approved wedding gallery.</span></label>
-        <label class="memory-check"><input name="social" type="checkbox"> <span>These may also be considered for the couple’s social media.</span></label>
-        <label class="memory-honeypot" aria-hidden="true">Leave this blank<input name="website" tabindex="-1" autocomplete="off"></label>
-        <button class="pill pill--filled pill--large" type="submit">Send memories privately</button>
-        <div class="memory-progress" hidden><span></span></div>
-        <p class="memory-status" role="status" aria-live="polite"></p>
-        <p class="form-note">Original uploads remain private. Guests cannot browse, read, or delete anyone else’s submissions.</p>
-      </form>
+      <p>Calicut · Kerala</p>
     </section>
 
     <footer><span>R</span><i>&</i><span>A</span></footer>
@@ -290,8 +249,7 @@ function openInvitation({ skip = false } = {}) {
     document.body.classList.remove('is-opening');
     document.body.classList.add('is-open');
     invitation.classList.add('invitation--visible');
-    const destination = location.hash === '#memories' ? document.querySelector('#memories') : invitation;
-    destination.scrollIntoView({ behavior: prefersReducedMotion || skip ? 'auto' : 'smooth' });
+    invitation.scrollIntoView({ behavior: prefersReducedMotion || skip ? 'auto' : 'smooth' });
     setTimeout(() => blessing.classList.add('reveal--visible'), prefersReducedMotion ? 0 : 320);
   }, delay);
 }
@@ -299,7 +257,6 @@ function openInvitation({ skip = false } = {}) {
 seal.addEventListener('click', () => openInvitation());
 openPrompt.addEventListener('click', () => openInvitation());
 document.querySelector('.skip-intro').addEventListener('click', () => openInvitation({ skip: true }));
-if (location.hash === '#memories') openInvitation({ skip: true });
 
 if (guestName) {
   const line = document.querySelector('.guest-line');
@@ -380,69 +337,6 @@ document.querySelector('[data-share]').addEventListener('click', async () => {
     }
   } catch (error) {
     if (error.name !== 'AbortError') showToast('Unable to share — please copy the page address');
-  }
-});
-
-const memoryForm = document.querySelector('.memory-form');
-const memoryInput = memoryForm.querySelector('input[name="files"]');
-const memoryFiles = memoryForm.querySelector('.memory-files');
-memoryInput.addEventListener('change', () => {
-  memoryFiles.replaceChildren();
-  try {
-    const selected = validateMemoryFiles(memoryInput.files);
-    selected.forEach((file) => {
-      const item = document.createElement('li');
-      const size = file.size >= 1024 * 1024
-        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-        : `${Math.ceil(file.size / 1024)} KB`;
-      item.textContent = `${file.name} · ${size}`;
-      memoryFiles.append(item);
-    });
-  } catch (error) {
-    memoryInput.value = '';
-    const item = document.createElement('li');
-    item.className = 'memory-files__error';
-    item.textContent = error.message;
-    memoryFiles.append(item);
-  }
-});
-
-memoryForm.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const submitButton = form.querySelector('[type="submit"]');
-  const status = form.querySelector('.memory-status');
-  const progress = form.querySelector('.memory-progress');
-  const progressBar = progress.querySelector('span');
-
-  try {
-    const files = validateMemoryFiles(memoryInput.files);
-    const details = normalizeMemoryDetails(Object.fromEntries(new FormData(form)), `${location.pathname}${location.search}`);
-    submitButton.disabled = true;
-    submitButton.textContent = 'Preparing your private upload…';
-    status.textContent = '';
-    progress.hidden = false;
-    progressBar.style.width = '0%';
-
-    await saveWeddingMemories(details, files, {
-      onProgress: ({ index, total, fraction, fileName }) => {
-        const percent = Math.round(((index + fraction) / total) * 100);
-        progressBar.style.width = `${percent}%`;
-        submitButton.textContent = `Uploading ${index + 1} of ${total}…`;
-        status.textContent = `${fileName} · ${percent}% complete`;
-      }
-    });
-
-    progressBar.style.width = '100%';
-    submitButton.textContent = 'Memories safely received';
-    status.textContent = 'Thank you. Your memories are safely stored and visible only to Riza & Ajil until they choose to approve them.';
-    form.reset();
-    memoryFiles.replaceChildren();
-  } catch (error) {
-    status.textContent = `${error.message} Your selected files have not been made public. Please try again.`;
-    submitButton.disabled = false;
-    submitButton.textContent = 'Send memories privately';
-    progress.hidden = true;
   }
 });
 

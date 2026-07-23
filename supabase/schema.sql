@@ -40,6 +40,10 @@ create policy "Guests can submit wedding RSVPs"
 comment on table public.wedding_rsvps is
   'Private RSVP responses for the Riza and Ajil wedding invitation. Public users may insert but cannot read rows.';
 
+/*
+  Paused feature: private guest media collection.
+  Retained as an inactive migration draft for a future post-wedding release.
+
 create table if not exists public.wedding_memories (
   id uuid primary key default gen_random_uuid(),
   submission_id uuid not null,
@@ -130,3 +134,4 @@ create policy "Guests can upload private wedding memories"
 
 comment on policy "Guests can upload private wedding memories" on storage.objects is
   'Upload-only access. No public SELECT, UPDATE, or DELETE policy exists for the private wedding-memories bucket.';
+*/

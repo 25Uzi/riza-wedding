@@ -87,27 +87,15 @@ Detailed steps are in `DEPLOY-TO-VERCEL.md`.
 
 There are no analytics, cookies, or third-party trackers. RSVP submissions are stored in the private Supabase `wedding_rsvps` table for the wedding hosts, then the guest is directed to WhatsApp for confirmation. Public visitors can insert responses but cannot read, update, or delete the guest list.
 
-The final website section also accepts private guest photographs and short videos. Originals are stored in the private `wedding-memories` bucket and metadata is recorded in `wedding_memories` with `pending` moderation status. Guests can upload but cannot list, read, update, or delete files or submissions. Gallery and social-media permission are separate, optional opt-ins.
-
-## Activate private RSVP and memory storage
+## Activate private RSVP storage
 
 1. Open the Supabase SQL editor for project `xkegoutbradphuqusayh`.
 2. Run `supabase/schema.sql` once.
-3. Confirm the private `wedding-memories` bucket and `wedding_memories` table were created.
-4. Submit a test RSVP through the website and verify it in Table Editor → `wedding_rsvps`.
-5. Upload one clearly labelled test image through `/#memories` and verify both the private Storage object and `wedding_memories` row.
-6. Delete the labelled test row and object through the authenticated dashboard.
-7. Confirm anonymous REST reads of both tables fail and the private bucket cannot be listed or downloaded anonymously.
+3. Submit a test RSVP through the website and verify it in Table Editor → `wedding_rsvps`.
+4. Delete the clearly labelled test row through the authenticated dashboard.
+5. Confirm an anonymous REST request cannot read the table.
 
-The browser and same-origin APIs use only the Supabase publishable key. Never add a Supabase secret/service-role key or database password to the Vite source, repository, or deployed client bundle.
-
-Venue QR codes can point directly to the final section without showing the cinematic introduction:
-
-```text
-https://www.rizaandajil.com/mehendi/#memories
-https://www.rizaandajil.com/nikkah/#memories
-https://www.rizaandajil.com/reception/#memories
-```
+The browser and same-origin API use only the Supabase publishable key. Never add a Supabase secret/service-role key or database password to the Vite source, repository, or deployed client bundle.
 
 ## Final-launch checklist
 
