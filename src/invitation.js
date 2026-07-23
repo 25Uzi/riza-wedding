@@ -1,5 +1,7 @@
 export const MAP_URL = 'https://maps.app.goo.gl/nZrbYtA4sNXXJUcN7';
-export const RSVP_NUMBER = '91997000099';
+export const RSVP_NUMBER = '919947000099';
+export const RSVP_DISPLAY = '+91 9947 000099';
+export const RSVP_TEL_URL = 'tel:+919947000099';
 
 export const EVENTS = [
   {
@@ -11,7 +13,7 @@ export const EVENTS = [
     start: '2026-08-15T18:00:00+05:30',
     end: '2026-08-15T22:00:00+05:30',
     venue: 'Malabar Marina Convention Centre, Cheruvannur, Calicut',
-    image: '/assets/mehendi-card.jpg',
+    image: '/assets/mehendi-card-2026-07-21.jpg',
     tone: 'rose'
   },
   {
@@ -19,11 +21,11 @@ export const EVENTS = [
     eyebrow: 'In the name of Allah, the Most Gracious, the Most Merciful',
     title: 'The Nikkah',
     dateLabel: 'Sunday · 16 August 2026',
-    timeLabel: '5:00 PM',
-    start: '2026-08-16T17:00:00+05:30',
+    timeLabel: '4:30 PM',
+    start: '2026-08-16T16:30:00+05:30',
     end: '2026-08-16T18:00:00+05:30',
     venue: 'Malabar Marina Convention Centre, Cheruvannur, Calicut',
-    image: '/assets/nikkah-card.jpg',
+    image: '/assets/nikkah-card-2026-07-22.jpg',
     tone: 'gold'
   },
   {
@@ -31,11 +33,11 @@ export const EVENTS = [
     eyebrow: 'You are cordially invited to the',
     title: 'Wedding Reception',
     dateLabel: 'Sunday · 16 August 2026',
-    timeLabel: '6:00 PM',
+    timeLabel: '6:00 PM to 9:00 PM',
     start: '2026-08-16T18:00:00+05:30',
-    end: '2026-08-16T22:00:00+05:30',
+    end: '2026-08-16T21:00:00+05:30',
     venue: 'Malabar Marina Convention Centre, Cheruvannur, Calicut',
-    image: '/assets/reception-card.jpg',
+    image: '/assets/reception-card-2026-07-22.jpg',
     tone: 'sage'
   }
 ];
@@ -91,12 +93,29 @@ export function downloadCalendar(event) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-export function whatsappUrl({ name = '', attendance = 'attending', guests = '1', event = 'the wedding celebrations' } = {}) {
+export function whatsappUrl({ name = '', phone = '', attendance = 'attending', guests = '1', event = 'the wedding celebrations' } = {}) {
   const response = attendance === 'attending'
     ? `will be attending ${event} with ${guests} guest${String(guests) === '1' ? '' : 's'}`
     : `will not be able to attend ${event}`;
-  const message = `Assalamu Alaikum, ${name || 'our family'} ${response}. With warm regards.`;
+  const contact = phone ? ` Contact: ${phone}.` : '';
+  const message = `Assalamu Alaikum, ${name || 'our family'} ${response}.${contact} With warm regards.`;
   return `https://wa.me/${RSVP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+export function invitationShareText(events = EVENTS) {
+  const details = 'Open the invitation for celebration details, directions and RSVP.';
+  if (events.length !== 1) {
+    return `With the blessings of our families, we warmly invite you to celebrate the wedding of Riza Mariyam & Ajil Muhammed in Calicut on 15–16 August 2026. ${details}`;
+  }
+
+  const event = events[0];
+  const invitation = event.id === 'mehendi'
+    ? 'Riza’s Mehendi Night'
+    : event.id === 'nikkah'
+      ? 'the Nikkah of Riza Mariyam & Ajil Muhammed'
+      : 'the Wedding Reception of Riza Mariyam & Ajil Muhammed';
+  const date = event.dateLabel.replace(' · ', ', ');
+  return `With the blessings of our families, we warmly invite you to ${invitation} on ${date} at ${event.timeLabel} in Calicut. ${details}`;
 }
 
 export function nextEventCountdown(now = new Date(), event = EVENTS[0]) {

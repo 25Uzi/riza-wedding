@@ -1,11 +1,16 @@
 import {
   MAP_URL,
+  RSVP_DISPLAY,
+  RSVP_NUMBER,
   downloadCalendar,
+  invitationShareText,
   invitationEventValue,
   nextEventCountdown,
   selectInvitedEvents,
   whatsappUrl
 } from './invitation.js';
+import { normalizeRsvpPayload, saveRsvp } from './rsvp-store.js';
+import { normalizeMemoryDetails, saveWeddingMemories, validateMemoryFiles } from './memory-store.js';
 
 const app = document.querySelector('#app');
 const params = new URLSearchParams(location.search);
@@ -37,8 +42,8 @@ const eventPhrase = (event) => event.id === 'mehendi'
   ? 'Riza’s Mehendi Night'
   : event.id === 'nikkah' ? 'the Nikkah' : 'the Wedding Reception';
 const invitationLabel = isSingleEvent ? eventPhrase(invitedEvents[0]) : 'the invited wedding celebrations';
-const openingOverline = isSingleEvent ? `An invitation to ${invitationLabel}` : 'The wedding celebrations of';
-const coverImage = isSingleEvent ? invitedEvents[0].image : '/assets/cover.jpg';
+const coverImage = isSingleEvent ? invitedEvents[0].image : '/assets/cover-2026-07-22.jpg';
+const memoryEventOptions = invitedEvents.map((event) => `<option value="${event.id}">${event.title}</option>`).join('');
 
 const eventMarkup = invitedEvents.map((event, index) => `
   <article class="event-scene event-scene--${event.tone} reveal" id="${event.id}" data-event="${event.id}">
@@ -68,13 +73,17 @@ const eventMarkup = invitedEvents.map((event, index) => `
 app.innerHTML = `
   <section class="opening" aria-label="Open the wedding invitation">
     <div class="opening__light" aria-hidden="true"></div>
-    <p class="opening__overline">${openingOverline}</p>
     <div class="envelope-stage">
       <div class="envelope-shadow" aria-hidden="true"></div>
       <div class="envelope" aria-hidden="true">
         <div class="envelope__back"></div>
         <div class="invitation-card">
           <img src="${coverImage}" alt="" width="792" height="1109">
+          <span class="invitation-card__veil">
+            <b>AR</b>
+            <i>Riza & Ajil</i>
+            <small>${openingDate}</small>
+          </span>
         </div>
         <div class="envelope__front"></div>
         <div class="envelope__flap"></div>
@@ -153,9 +162,9 @@ app.innerHTML = `
         <p class="kicker">With the blessings of our families</p>
         <h2 id="lineage-title">The Nikkah of<br>Riza & Ajil</h2>
         <div class="lineage__columns">
-          <p><strong>Riza Mariyam</strong><br>Daughter of Dr. Shabeer Nellikode & Rushin A</p>
+          <p><strong>Riza Mariyam</strong><br>Daughter of Dr. Shabeer Nellikode & Rushin Shabeer<br><small>Grand D/o. P.K. Hashim & V.P. Mariyu (Paternal)<br>Grand D/o. A Abdul Salam & Sameetha (Maternal)</small></p>
           <i aria-hidden="true">&</i>
-          <p><strong>Ajil Muhammed</strong><br>Son of P. Sulaiman & Nasheeda Sulaiman</p>
+          <p><strong>Ajil Muhammed</strong><br>Son of P. Sulaiman (HiLITE) & Nasheeda Sulaiman<br><small>Grand S/o. (Late) Muhammed Haji & Ayisha Beevi (Paternal)<br>Grand S/o. Ummerbava. M & C.P. Amina (Maternal)</small></p>
         </div>
         <p class="lineage__note">In the name of Allah, the Most Gracious, the Most Merciful.</p>
       </div>
@@ -180,9 +189,48 @@ app.innerHTML = `
       <h2>Will you join us?</h2>
       <p>Kindly confirm your attendance. We cannot wait to celebrate this beautiful beginning with you.</p>
       <button class="pill pill--filled pill--large" type="button" data-open-rsvp>Confirm attendance</button>
-      <button class="share-link" type="button" data-share>Share invitation</button>
+      <button class="share-link" type="button" data-share>Share this invitation</button>
       <div class="closing__rule"><span></span><i>${closingDate}</i><span></span></div>
       <p class="closing__signature">With warm regards,<br><strong>Family & Friends</strong></p>
+    </section>
+
+    <section class="memories reveal" id="memories" aria-labelledby="memories-title">
+      <div class="memories__glow" aria-hidden="true"></div>
+      <div class="memories__intro">
+        <p class="kicker">A moment through your eyes</p>
+        <h2 id="memories-title">Share a memory</h2>
+        <p>If you captured a photograph, a little moment, or a video from our celebrations, we would love to keep it close.</p>
+        <div class="memories__promise">
+          <span aria-hidden="true">✦</span>
+          <p><strong>Private by default.</strong> Only Riza & Ajil can review your submission. Nothing appears in a gallery unless they approve it.</p>
+        </div>
+      </div>
+      <form class="memory-form">
+        <label>Celebration
+          <select name="event">${memoryEventOptions}</select>
+        </label>
+        <label>Your name <span class="optional">Optional</span>
+          <input name="name" autocomplete="name" maxlength="80" placeholder="Your name or family name">
+        </label>
+        <label>Photographs or short videos
+          <span class="memory-picker">
+            <input name="files" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,video/mp4,video/quicktime" multiple required>
+            <span><strong>Choose from your camera roll</strong><small>Up to 8 files · photos 25 MB · videos 100 MB</small></span>
+          </span>
+        </label>
+        <ul class="memory-files" aria-live="polite"></ul>
+        <label>A message for Riza & Ajil <span class="optional">Optional</span>
+          <textarea name="message" maxlength="500" rows="3" placeholder="A blessing, a memory, or a few warm words…"></textarea>
+        </label>
+        <label class="memory-check"><input name="consent" type="checkbox" required> <span>I confirm that I have permission to share these files privately with the wedding hosts.</span></label>
+        <label class="memory-check"><input name="gallery" type="checkbox"> <span>Riza & Ajil may include these in their approved wedding gallery.</span></label>
+        <label class="memory-check"><input name="social" type="checkbox"> <span>These may also be considered for the couple’s social media.</span></label>
+        <label class="memory-honeypot" aria-hidden="true">Leave this blank<input name="website" tabindex="-1" autocomplete="off"></label>
+        <button class="pill pill--filled pill--large" type="submit">Send memories privately</button>
+        <div class="memory-progress" hidden><span></span></div>
+        <p class="memory-status" role="status" aria-live="polite"></p>
+        <p class="form-note">Original uploads remain private. Guests cannot browse, read, or delete anyone else’s submissions.</p>
+      </form>
     </section>
 
     <footer><span>R</span><i>&</i><span>A</span></footer>
@@ -195,6 +243,7 @@ app.innerHTML = `
     <h2 id="rsvp-title">Confirm your attendance</h2>
     <form>
       <label>Your name or family name<input name="name" required autocomplete="name" maxlength="80"></label>
+      <label>Mobile number<input name="phone" required autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+91 9947 000099"></label>
       <fieldset>
         <legend>Will you be attending?</legend>
         <label><input type="radio" name="attendance" value="attending" checked> Joyfully accepts</label>
@@ -202,13 +251,20 @@ app.innerHTML = `
       </fieldset>
       <label>Which celebration?
         <select name="event">
-          ${invitedEvents.length > 1 ? '<option value="the invited wedding celebrations">All invited celebrations</option>' : ''}
-          ${invitedEvents.map((event) => `<option value="${eventPhrase(event)}">${event.id === 'nikkah' ? 'Nikkah' : event.id === 'mehendi' ? 'Mehendi' : 'Reception'}</option>`).join('')}
+          ${invitedEvents.length > 1 ? `<option value="${invitedEvents.map((event) => event.id).join(',')}">All invited celebrations</option>` : ''}
+          ${invitedEvents.map((event) => `<option value="${event.id}">${event.id === 'nikkah' ? 'Nikkah' : event.id === 'mehendi' ? 'Mehendi' : 'Reception'}</option>`).join('')}
         </select>
       </label>
       <label>Number of guests<input name="guests" type="number" min="1" max="20" value="1" inputmode="numeric"></label>
-      <button class="pill pill--filled pill--large" type="submit">Send RSVP on WhatsApp</button>
-      <p class="form-note">Your details are not stored. This opens a pre-filled WhatsApp message.</p>
+      <label>Note for the family <span class="optional">Optional</span><textarea name="note" maxlength="300" rows="3"></textarea></label>
+      <button class="pill pill--filled pill--large" type="submit">Save RSVP & continue to WhatsApp</button>
+      <p class="form-status" role="status" aria-live="polite"></p>
+      <a class="whatsapp-fallback" data-whatsapp-fallback href="#" target="_blank" rel="noreferrer" hidden>Continue with WhatsApp only</a>
+      <div class="rsvp-contact" aria-label="RSVP contact details">
+        <span>RSVP assistance on WhatsApp</span>
+        <a href="https://wa.me/${RSVP_NUMBER}" target="_blank" rel="noreferrer">${RSVP_DISPLAY}</a>
+      </div>
+      <p class="form-note">Your RSVP is stored privately for the wedding hosts. The guest list is not public.</p>
     </form>
   </dialog>
 
@@ -229,12 +285,13 @@ function openInvitation({ skip = false } = {}) {
   opening.classList.add(skip || prefersReducedMotion ? 'opening--skip' : 'opening--opened');
   invitation.removeAttribute('aria-hidden');
   document.body.classList.add('is-opening');
-  const delay = skip || prefersReducedMotion ? 100 : 2850;
+  const delay = skip || prefersReducedMotion ? 100 : 2400;
   setTimeout(() => {
     document.body.classList.remove('is-opening');
     document.body.classList.add('is-open');
     invitation.classList.add('invitation--visible');
-    invitation.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    const destination = location.hash === '#memories' ? document.querySelector('#memories') : invitation;
+    destination.scrollIntoView({ behavior: prefersReducedMotion || skip ? 'auto' : 'smooth' });
     setTimeout(() => blessing.classList.add('reveal--visible'), prefersReducedMotion ? 0 : 320);
   }, delay);
 }
@@ -242,6 +299,7 @@ function openInvitation({ skip = false } = {}) {
 seal.addEventListener('click', () => openInvitation());
 openPrompt.addEventListener('click', () => openInvitation());
 document.querySelector('.skip-intro').addEventListener('click', () => openInvitation({ skip: true }));
+if (location.hash === '#memories') openInvitation({ skip: true });
 
 if (guestName) {
   const line = document.querySelector('.guest-line');
@@ -270,26 +328,121 @@ document.querySelector('.dialog-close').addEventListener('click', () => dialog.c
 dialog.addEventListener('click', (event) => {
   if (event.target === dialog) dialog.close();
 });
-dialog.querySelector('form').addEventListener('submit', (event) => {
+dialog.querySelector('form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  const data = Object.fromEntries(new FormData(event.currentTarget));
-  window.open(whatsappUrl(data), '_blank', 'noopener,noreferrer');
+  const form = event.currentTarget;
+  const submitButton = form.querySelector('[type="submit"]');
+  const formStatus = form.querySelector('.form-status');
+  const fallback = form.querySelector('[data-whatsapp-fallback]');
+  const data = Object.fromEntries(new FormData(form));
+  const eventIds = String(data.event).split(',');
+  const eventLabel = eventIds.length === invitedEvents.length && invitedEvents.length > 1
+    ? invitationLabel
+    : eventIds.map((eventId) => eventPhrase(eventById.get(eventId))).join(' and ');
+  const whatsapp = whatsappUrl({ ...data, event: eventLabel });
+
+  fallback.href = whatsapp;
+  fallback.hidden = true;
+  formStatus.textContent = '';
+
+  try {
+    const payload = normalizeRsvpPayload(data, location.pathname);
+    submitButton.disabled = true;
+    submitButton.textContent = 'Saving your RSVP…';
+    await saveRsvp(payload);
+    formStatus.textContent = 'Your attendance has been saved. Opening WhatsApp for confirmation…';
+    submitButton.textContent = 'RSVP saved';
+    setTimeout(() => location.assign(whatsapp), 450);
+  } catch (error) {
+    formStatus.textContent = error instanceof TypeError
+      ? error.message
+      : 'Your RSVP could not be saved. Please try again or continue with WhatsApp.';
+    fallback.hidden = false;
+    submitButton.disabled = false;
+    submitButton.textContent = 'Save RSVP & continue to WhatsApp';
+  }
 });
 
 document.querySelector('[data-share]').addEventListener('click', async () => {
+  const shareUrl = new URL(location.href);
+  shareUrl.searchParams.delete('guest');
+  shareUrl.hash = '';
   const shareData = {
     title: `Riza & Ajil — ${isSingleEvent ? invitedEvents[0].title : 'Wedding Invitation'}`,
-    text: `Join us for ${invitationLabel} of Riza & Ajil on ${closingDate}.`,
-    url: location.href
+    text: invitationShareText(invitedEvents),
+    url: shareUrl.toString()
   };
   try {
     if (navigator.share) await navigator.share(shareData);
     else {
-      await navigator.clipboard.writeText(location.href);
-      showToast('Invitation link copied');
+      await navigator.clipboard.writeText(`${shareData.text}\n\n${shareData.url}`);
+      showToast('Invitation message copied');
     }
   } catch (error) {
     if (error.name !== 'AbortError') showToast('Unable to share — please copy the page address');
+  }
+});
+
+const memoryForm = document.querySelector('.memory-form');
+const memoryInput = memoryForm.querySelector('input[name="files"]');
+const memoryFiles = memoryForm.querySelector('.memory-files');
+memoryInput.addEventListener('change', () => {
+  memoryFiles.replaceChildren();
+  try {
+    const selected = validateMemoryFiles(memoryInput.files);
+    selected.forEach((file) => {
+      const item = document.createElement('li');
+      const size = file.size >= 1024 * 1024
+        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+        : `${Math.ceil(file.size / 1024)} KB`;
+      item.textContent = `${file.name} · ${size}`;
+      memoryFiles.append(item);
+    });
+  } catch (error) {
+    memoryInput.value = '';
+    const item = document.createElement('li');
+    item.className = 'memory-files__error';
+    item.textContent = error.message;
+    memoryFiles.append(item);
+  }
+});
+
+memoryForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submitButton = form.querySelector('[type="submit"]');
+  const status = form.querySelector('.memory-status');
+  const progress = form.querySelector('.memory-progress');
+  const progressBar = progress.querySelector('span');
+
+  try {
+    const files = validateMemoryFiles(memoryInput.files);
+    const details = normalizeMemoryDetails(Object.fromEntries(new FormData(form)), `${location.pathname}${location.search}`);
+    submitButton.disabled = true;
+    submitButton.textContent = 'Preparing your private upload…';
+    status.textContent = '';
+    progress.hidden = false;
+    progressBar.style.width = '0%';
+
+    await saveWeddingMemories(details, files, {
+      onProgress: ({ index, total, fraction, fileName }) => {
+        const percent = Math.round(((index + fraction) / total) * 100);
+        progressBar.style.width = `${percent}%`;
+        submitButton.textContent = `Uploading ${index + 1} of ${total}…`;
+        status.textContent = `${fileName} · ${percent}% complete`;
+      }
+    });
+
+    progressBar.style.width = '100%';
+    submitButton.textContent = 'Memories safely received';
+    status.textContent = 'Thank you. Your memories are safely stored and visible only to Riza & Ajil until they choose to approve them.';
+    form.reset();
+    memoryFiles.replaceChildren();
+  } catch (error) {
+    status.textContent = `${error.message} Your selected files have not been made public. Please try again.`;
+    submitButton.disabled = false;
+    submitButton.textContent = 'Send memories privately';
+    progress.hidden = true;
   }
 });
 
